@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineLog</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0f0f0f;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        header {
+            background-color: #1a1a1a;
+            padding: 20px 40px;
+            border-bottom: 2px solid #ff6b35;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            color: #ff6b35;
+        }
+
+        header p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* ── CARDS ── */
+        .section {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .section h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #ff6b35;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 10px;
+        }
+
+        /* ── FORM ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: #0f0f0f;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #f0f0f0;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #ff6b35;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        select option {
+            background: #1a1a1a;
+        }
+
+        button {
+            padding: 10px 22px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #e55a25;
+        }
+
+        button.secondary {
+            background: #2a2a2a;
+            color: #aaa;
+        }
+
+        button.secondary:hover {
+            background: #333;
+        }
+
+        button.danger {
+            background: #c0392b;
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+
+        button.danger:hover {
+            background: #a93226;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        /* ── FILTER BAR ── */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            width: auto;
+            flex: 1;
+        }
+
+        /* ── TABLE ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 14px;
+            background: #222;
+            color: #ff6b35;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #222;
+            vertical-align: top;
+        }
+
+        tr:hover td {
+            background: #1e1e1e;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.budget { background: #1a472a; color: #2ecc71; }
+        .badge.mid    { background: #1a3a5c; color: #3498db; }
+        .badge.expensive { background: #4a1a1a; color: #e74c3c; }
+
+        .stars { color: #f39c12; }
+
+        .empty {
+            text-align: center;
+            color: #555;
+            padding: 30px;
+        }
+
+        /* ── VISIT PANEL ── */
+        .visit-panel {
+            background: #111;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 10px;
+            border: 1px solid #222;
+            display: none;
+        }
+
+        .visit-panel.open {
+            display: block;
+        }
+
+        .visit-item {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid #ff6b35;
+        }
+
+        .visit-item p {
+            font-size: 13px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #ff6b35;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 999;
+        }
+
+        #toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>🍽️ DineLog</h1>
+        <p>Your personal restaurant diary</p>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ── ADD RESTAURANT ── -->
+    <div class="section">
+        <h2>Add Restaurant</h2>
+        <div class="form-grid">
+            <input type="text" id="rName" placeholder="Restaurant name *" />
+            <input type="text" id="rCuisine" placeholder="Cuisine (e.g. Indian, Chinese)" />
+            <input type="text" id="rLocation" placeholder="Location" />
+            <select id="rPrice">
+                <option value="">Price range</option>
+                <option value="budget">Budget</option>
+                <option value="mid">Mid</option>
+                <option value="expensive">Expensive</option>
+            </select>
+        </div>
+        <div class="btn-row">
+            <button onclick="addRestaurant()">+ Add Restaurant</button>
+        </div>
+    </div>
+
+    <!-- ── LOG A VISIT ── -->
+    <div class="section">
+        <h2>Log a Visit</h2>
+        <div class="form-grid">
+            <input type="number" id="vRestaurantId" placeholder="Restaurant ID *" />
+            <input type="date" id="vDate" />
+            <input type="text" id="vDish" placeholder="Dish ordered" />
+            <input type="number" id="vRating" placeholder="Rating (1-5)" min="1" max="5" />
+            <textarea id="vNotes" placeholder="Notes..." style="grid-column: span 2;"></textarea>
+        </div>
+        <div class="btn-row">
+            <button onclick="addVisit()">+ Log Visit</button>
+        </div>
+    </div>
+
+    <!-- ── RESTAURANTS TABLE ── -->
+    <div class="section">
+        <h2>All Restaurants</h2>
+
+        <div class="filter-bar">
+            <input type="text" id="filterCuisine" placeholder="Filter by cuisine..." />
+            <button onclick="filterByCuisine()">Filter</button>
+            <button class="secondary" onclick="loadRestaurants()">Clear</button>
+            <button class="secondary" onclick="loadTopRated()">⭐ Top Rated</button>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Cuisine</th>
+                <th>Location</th>
+                <th>Price</th>
+                <th>Added On</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="restaurantTable">
+            <tr><td colspan="7" class="empty">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ── VISITS TABLE ── -->
+    <div class="section">
+        <h2>All Visits</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Restaurant ID</th>
+                <th>Date</th>
+                <th>Dish</th>
+                <th>Rating</th>
+                <th>Notes</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="visitTable">
+            <tr><td colspan="7" class="empty">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<script>
+    const BASE = "http://localhost:8080";
+
+    // ── LOAD ON START ──────────────────────────────────────
+    window.onload = () => {
+        loadRestaurants();
+        loadVisits();
+    };
+
+    // ── RESTAURANTS ────────────────────────────────────────
+    async function loadRestaurants() {
+        const res = await fetch(`${BASE}/restaurants`);
+        const data = await res.json();
+        renderRestaurants(data);
+    }
+
+    async function loadTopRated() {
+        const res = await fetch(`${BASE}/restaurants/top`);
+        const data = await res.json();
+        renderRestaurants(data);
+    }
+
+    async function filterByCuisine() {
+        const cuisine = document.getElementById("filterCuisine").value.trim();
+        if (!cuisine) return loadRestaurants();
+        const res = await fetch(`${BASE}/restaurants/cuisine/${cuisine}`);
+        const data = await res.json();
+        renderRestaurants(data);
+    }
+
+    async function addRestaurant() {
+        const name = document.getElementById("rName").value.trim();
+        if (!name) return showToast("Restaurant name is required!");
+
+        const body = {
+            name,
+            cuisine: document.getElementById("rCuisine").value,
+            location: document.getElementById("rLocation").value,
+            priceRange: document.getElementById("rPrice").value
+        };
+
+        await fetch(`${BASE}/restaurants`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+
+        // Clear form
+        ["rName","rCuisine","rLocation"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("rPrice").value = "";
+
+        showToast("Restaurant added!");
+        loadRestaurants();
+    }
+
+    async function deleteRestaurant(id) {
+        await fetch(`${BASE}/restaurants/${id}`, { method: "DELETE" });
+        showToast("Restaurant deleted!");
+        loadRestaurants();
+    }
+
+    function renderRestaurants(data) {
+        const tbody = document.getElementById("restaurantTable");
+        if (!data.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="empty">No restaurants found</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = data.map(r => `
+            <tr>
+                <td>${r.id}</td>
+                <td><strong>${r.name}</strong></td>
+                <td>${r.cuisine || "—"}</td>
+                <td>${r.location || "—"}</td>
+                <td><span class="badge ${r.priceRange}">${r.priceRange || "—"}</span></td>
+                <td>${r.addedOn || "—"}</td>
+                <td>
+                    <button class="danger" onclick="deleteRestaurant(${r.id})">Delete</button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    // ── VISITS ─────────────────────────────────────────────
+    async function loadVisits() {
+        const res = await fetch(`${BASE}/visits`);
+        const data = await res.json();
+        renderVisits(data);
+    }
+
+    async function addVisit() {
+        const restaurantId = document.getElementById("vRestaurantId").value;
+        const rating = document.getElementById("vRating").value;
+        if (!restaurantId) return showToast("Restaurant ID is required!");
+        if (rating < 1 || rating > 5) return showToast("Rating must be between 1 and 5!");
+
+        const body = {
+            restaurantId,
+            visitDate: document.getElementById("vDate").value,
+            dishOrdered: document.getElementById("vDish").value,
+            rating,
+            notes: document.getElementById("vNotes").value
+        };
+
+        await fetch(`${BASE}/visits`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+
+        // Clear form
+        ["vRestaurantId","vDate","vDish","vRating","vNotes"].forEach(id => document.getElementById(id).value = "");
+
+        showToast("Visit logged!");
+        loadVisits();
+    }
+
+    async function deleteVisit(id) {
+        await fetch(`${BASE}/visits/${id}`, { method: "DELETE" });
+        showToast("Visit deleted!");
+        loadVisits();
+    }
+
+    function renderVisits(data) {
+        const tbody = document.getElementById("visitTable");
+        if (!data.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="empty">No visits logged yet</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = data.map(v => `
+            <tr>
+                <td>${v.id}</td>
+                <td>${v.restaurantId}</td>
+                <td>${v.visitDate || "—"}</td>
+                <td>${v.dishOrdered || "—"}</td>
+                <td><span class="stars">${"★".repeat(v.rating)}${"☆".repeat(5 - v.rating)}</span></td>
+                <td>${v.notes || "—"}</td>
+                <td>
+                    <button class="danger" onclick="deleteVisit(${v.id})">Delete</button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    // ── TOAST ──────────────────────────────────────────────
+    function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+</script>
+
+</body>
+</html>
